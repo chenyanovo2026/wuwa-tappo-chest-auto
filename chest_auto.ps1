@@ -88,6 +88,7 @@ $script:lastIdle = (Get-Date).AddSeconds(-600)
 $script:lastMissing = (Get-Date).AddSeconds(-600)
 $script:warnAt = @{}
 $script:stuck = @{}
+$script:hiddenWarned = $false
 
 function Write-Log([string]$msg) {
     try {
@@ -134,6 +135,7 @@ function Get-PetRoots([int]$procId) {
 function Get-ChestNodes($root) {
     $buttons = New-Object System.Collections.ArrayList
     $countdowns = New-Object System.Collections.ArrayList
+    $ui = 0
     $stack = New-Object System.Collections.Stack
     $stack.Push($root)
     $n = 0
@@ -143,6 +145,9 @@ function Get-ChestNodes($root) {
         try {
             $c = $node.Current
             $cls = [string]$c.ClassName
+            # Marks that the pet UI itself is rendered. When the pet is hidden the
+            # webview keeps the window but drops the whole subtree, so this stays 0.
+            if ($cls -match 'pet-dock|pet-info|cat-mainbox|pet-toolbar') { $ui++ }
             if ($cls -match $BtnClassRe) {
                 if ([string]$c.ControlType.ProgrammaticName -like '*Button*') { [void]$buttons.Add($node) }
                 elseif ($c.Name -match $CountdownRe) { [void]$countdowns.Add($node) }
@@ -155,7 +160,7 @@ function Get-ChestNodes($root) {
         } catch { }
         for ($i = $kids.Count - 1; $i -ge 0; $i--) { $stack.Push($kids[$i]) }
     }
-    return @{ buttons = $buttons; countdowns = $countdowns }
+    return @{ buttons = $buttons; countdowns = $countdowns; ui = $ui }
 }
 
 function Invoke-Reward($node) {
@@ -213,9 +218,11 @@ while ($true) {
 
     $claimed = 0
     $pending = 0
+    $anyUi = $false
 
     foreach ($root in $roots) {
         $res = Get-ChestNodes $root
+        if ($res.ui -gt 0) { $anyUi = $true }
 
         foreach ($b in $res.buttons) {
             try {
@@ -282,6 +289,20 @@ while ($true) {
     }
 
     if ($claimed -gt 0) { $script:stuck.Clear() }
+
+    # The pet can be hidden (tray / hotkey / "hide pet" setting). While hidden the
+    # webview exposes no UI nodes at all, so claiming is impossible - say so once
+    # instead of looking dead in the log.
+    if ($anyUi -eq $false) {
+        if (-not $script:hiddenWarned) {
+            Write-Log 'HIDDEN pet is not shown - auto-claim paused until it is visible again'
+            $script:hiddenWarned = $true
+        }
+        $script:lastIdle = Get-Date
+    } elseif ($script:hiddenWarned) {
+        Write-Log 'VISIBLE pet is shown again - auto-claim resumed'
+        $script:hiddenWarned = $false
+    }
 
     if ($claimed -eq 0 -and $pending -eq 0) {
         if (((Get-Date) - $script:lastIdle).TotalSeconds -ge 300) {

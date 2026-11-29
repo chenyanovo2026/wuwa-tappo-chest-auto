@@ -146,6 +146,7 @@ Get-Content .\chest_auto.log -Tail 5
 | 日志 `PET_WINDOW_NOT_FOUND` | 桌宠在「游戏模式」被隐藏、或更新后窗口标题变了（`-WindowTitle` 指定） |
 | 一直 `IDLE` 但宝箱明明可点 | 说明读不到无障碍树（版本大改），提 issue 并附日志 |
 | `WARN countdown=00:0x ... no claim button` | class 名被改，脚本已用鼠标兜底；长期请提 issue |
+| `HIDDEN pet is not shown ...` | 你把桌宠隐藏了（托盘菜单 / 快捷键 / 设置里「隐藏桌宠」）。隐藏后 WebView2 不再暴露界面元素，脚本按不到按钮，只能暂停；重新显示后日志出现 `VISIBLE ... resumed`，冷却中的宝箱不会丢，显示后会补领 |
 | 被杀毒软件报毒 | 全是明文 PowerShell + 一个 VBS 启动器，可自行审阅；不放心就别用 |
 | 换了一台电脑 / 换了 Windows 用户 | 每个用户各装一份（启动文件夹是每个用户独立的） |
 
@@ -173,6 +174,7 @@ Get-Content .\chest_auto.log -Tail 5
 | `CLAIM via=uia` | 成功领取（服务端已确认） |
 | `CLAIM via=click` | UIA 失败，退化到鼠标点击后成功 |
 | `IDLE no chest button` | 每 5 分钟一条心跳，当前没有可领宝箱 |
+| `HIDDEN pet is not shown ...` | 桌宠被隐藏，领取暂停（恢复显示后自动继续） |
 | `WARN countdown=00:00 … no claim button` | 倒计时归零后连续三轮（约 24 秒）都没长出领取按钮：多半是 app 更新改了 class 名，此时才试一次鼠标兜底 |
 | `PET_NOT_RUNNING` / `PET_WINDOW_NOT_FOUND` | 桌宠没开，或窗口被隐藏（如进入游戏模式） |
 

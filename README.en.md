@@ -116,6 +116,7 @@ Get-Content .\chest_auto.log -Tail 5
 | Log says `PET_WINDOW_NOT_FOUND` | The pet is hidden by game mode, or the window title changed after an update (`-WindowTitle`) |
 | Always `IDLE` although a chest is clickable | The accessibility tree is not readable (major version change) — open an issue with the log |
 | `WARN countdown=00:0x ... no claim button` | Class name changed; the mouse fallback already kicked in — still worth an issue |
+| `HIDDEN pet is not shown ...` | The pet is hidden (tray menu / hotkey / the "hide pet" setting). A hidden pet stops exposing its UI to accessibility, so nothing can be pressed. Claiming pauses until it is shown again — the log then says `VISIBLE ... resumed`, and anything that finished cooling down meanwhile is claimed at once |
 | Antivirus complains | Everything is plain-text PowerShell plus one VBS launcher, audit it yourself |
 | New PC / another Windows user | Install once per user (the Startup folder is per-user) |
 
@@ -173,6 +174,7 @@ Every 8 seconds the script walks the pet window's raw tree by hand and, when it 
 | `CLAIM via=uia` | Claimed successfully (confirmed by the server) |
 | `CLAIM via=click` | UIA failed, the mouse fallback worked |
 | `IDLE no chest button` | Heartbeat every 5 minutes, nothing claimable |
+| `HIDDEN pet is not shown ...` | Pet is hidden, claiming paused (resumes by itself once shown) |
 | `WARN countdown=00:00 … no claim button` | Countdown hit zero and stayed there for three scans (~24 s) without a button: usually a renamed class after an app update; only then a fallback click is attempted |
 | `PET_NOT_RUNNING` / `PET_WINDOW_NOT_FOUND` | Pet not running, or hidden (e.g. game mode) |
 

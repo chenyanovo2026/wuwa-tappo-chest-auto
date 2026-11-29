@@ -114,6 +114,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 
 它做了三件事：把启动项写进 `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\WuwaTappoChestAuto.vbs`、停掉旧的实例、立刻在后台无窗口启动一份。以后每次登录 Windows 会自动起来，桌宠开没开都不影响（脚本自己会等）。
 
+这个启动项里的 VBS 同时是**守护进程**：它等着领取脚本退出，如果脚本因为任何原因没了（崩溃、被杀、UI Automation 会话失效），10 秒后会自动再拉起来，不用等下次登录。脚本主循环本身也包了 try/catch，偶发的 COM 错误只会在日志里留一行 `ERROR ...`，不会让进程退出。
+
 > 为什么不用「计划任务」：普通权限下 `schtasks /create` 会返回 `Access is denied`，而启动文件夹不需要任何权限，效果一样。
 
 ### 5. 验证

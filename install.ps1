@@ -27,6 +27,18 @@ $target = Join-Path $startup $entryName
 $scriptPath = Join-Path $PSScriptRoot 'chest_auto.ps1'
 
 function Stop-AutoClaimer {
+    # Stop the supervisor (wscript) first: it restarts the claimer whenever it
+    # exits, so killing only powershell would leave a 10-second respawn race.
+    $sup = Get-CimInstance Win32_Process -Filter "Name='wscript.exe'" -ErrorAction SilentlyContinue |
+        Where-Object { $_.CommandLine -and $_.CommandLine -like ('*' + $entryName + '*') }
+    foreach ($p in $sup) {
+        try {
+            Stop-Process -Id $p.ProcessId -Force -ErrorAction Stop
+            Write-Host ("stopped supervisor pid {0}" -f $p.ProcessId)
+        } catch {
+            Write-Host ("could not stop supervisor {0}: {1}" -f $p.ProcessId, $_.Exception.Message)
+        }
+    }
     $procs = Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" -ErrorAction SilentlyContinue |
         Where-Object { $_.CommandLine -and $_.CommandLine -like '*chest_auto.ps1*' }
     foreach ($p in $procs) {
@@ -60,10 +72,14 @@ if ($Uninstall) {
 # leaving an autostart entry that silently starts nothing.
 $vbs = @"
 Option Explicit
-Dim sh
+Dim sh, cmd
 Set sh = CreateObject("WScript.Shell")
 sh.CurrentDirectory = "$PSScriptRoot"
-sh.Run "powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ""$scriptPath""", 0, False
+cmd = "powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ""$scriptPath"""
+Do
+    sh.Run cmd, 0, True
+    WScript.Sleep 10000
+Loop
 "@
 Set-Content -Path $target -Value $vbs -Encoding Unicode
 Write-Host ("installed autostart entry: {0}" -f $target)

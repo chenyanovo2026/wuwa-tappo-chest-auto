@@ -194,6 +194,10 @@ Write-Log ("START interval={0}s once={1} pid={2} match={3}" -f $IntervalSec, $On
 $attempts = @{}
 
 while ($true) {
+  # Everything below runs inside try/catch: a single unexpected UIA/COM error
+  # must not kill the whole process, otherwise the chest is silently missed
+  # (nothing restarts it until the next logon).
+  try {
     $petPid = Get-PetPid
     if ($petPid -le 0) {
         if (((Get-Date) - $script:lastMissing).TotalSeconds -ge 300) {
@@ -317,6 +321,10 @@ while ($true) {
     }
     if ($Once) { break }
     Start-Sleep -Seconds $IntervalSec
+  } catch {
+    Write-Log ('ERROR ' + $_.Exception.GetType().Name + ': ' + $_.Exception.Message)
+    Start-Sleep -Seconds 10
+  }
 }
 
 Write-Log 'EXIT'

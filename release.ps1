@@ -36,7 +36,8 @@ $setupAsset = 'WuwaTappoChestAuto-Setup.exe'  # double-click installer, built fr
 # Files that ship to users. Maintainer-only files (release.ps1, .git and friends) stay out.
 $files = @(
     'chest_auto.ps1', 'install.ps1', 'install.bat', 'uninstall.bat',
-    'launch_hidden.vbs', 'README.md', 'README.en.md', 'LICENSE',
+    'launch_hidden.vbs', 'set-opacity.ps1', 'opacity_toggle.vbs',
+    'README.md', 'README.en.md', 'LICENSE',
     '.gitignore', 'version.txt'
 )
 

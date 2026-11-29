@@ -133,6 +133,7 @@ Get-Content .\chest_auto.log -Tail 5
 | 现象 | 原因 / 处置 |
 | --- | --- |
 | 双击 `install.bat` 窗口一闪就没 | 用 PowerShell 手动执行 `install.ps1` 看报错；多半是解压不完整或路径带奇怪字符 |
+| 装完自启没反应，目录里连 `chest_auto.log` 都不生成 | v1.0.0 的 bug：安装路径含中文或空格时，写进启动项的 VBS 是 ASCII 编码，路径会变成 `??`，启动项等于空转。升级到 v1.0.1，或把目录挪到纯英文路径后重装 |
 | 日志 `PET_NOT_RUNNING` | 桌宠没开，或它换了进程名（`-ProcessName` 指定） |
 | 日志 `PET_WINDOW_NOT_FOUND` | 桌宠在「游戏模式」被隐藏、或更新后窗口标题变了（`-WindowTitle` 指定） |
 | 一直 `IDLE` 但宝箱明明可点 | 说明读不到无障碍树（版本大改），提 issue 并附日志 |

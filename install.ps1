@@ -55,7 +55,9 @@ if ($Uninstall) {
 }
 
 # The Startup entry contains absolute paths so it keeps working no matter
-# where it is launched from.
+# where it is launched from. It is written as UTF-16 on purpose: user folders
+# are often Chinese, and an ASCII write would turn those characters into "??",
+# leaving an autostart entry that silently starts nothing.
 $vbs = @"
 Option Explicit
 Dim sh
@@ -63,7 +65,7 @@ Set sh = CreateObject("WScript.Shell")
 sh.CurrentDirectory = "$PSScriptRoot"
 sh.Run "powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ""$scriptPath""", 0, False
 "@
-Set-Content -Path $target -Value $vbs -Encoding ASCII
+Set-Content -Path $target -Value $vbs -Encoding Unicode
 Write-Host ("installed autostart entry: {0}" -f $target)
 
 Stop-AutoClaimer

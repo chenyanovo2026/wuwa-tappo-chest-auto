@@ -103,6 +103,7 @@ Get-Content .\chest_auto.log -Tail 5
 | Symptom | Cause / fix |
 | --- | --- |
 | `install.bat` flashes and closes | Run `install.ps1` from a PowerShell window to see the error; usually an incomplete extraction |
+| Autostart does nothing and no `chest_auto.log` is created | v1.0.0 bug: when the install path contains non-ASCII or spaces, the Startup VBS was written as ASCII and the path turned into `??`. Upgrade to v1.0.1, or move the folder to an ASCII-only path and reinstall |
 | Log says `PET_NOT_RUNNING` | The pet is not running, or its process name changed (`-ProcessName`) |
 | Log says `PET_WINDOW_NOT_FOUND` | The pet is hidden by game mode, or the window title changed after an update (`-WindowTitle`) |
 | Always `IDLE` although a chest is clickable | The accessibility tree is not readable (major version change) — open an issue with the log |

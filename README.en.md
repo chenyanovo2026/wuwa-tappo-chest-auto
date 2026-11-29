@@ -8,7 +8,11 @@
 >
 > Extract into a permanent folder → double-click `install.bat` → done. No administrator rights needed.
 >
-> Also: [Releases page](https://github.com/chenyanovo2026/wuwa-tappo-chest-auto/releases/latest) · [source zip](https://github.com/chenyanovo2026/wuwa-tappo-chest-auto/archive/refs/heads/main.zip) · [deployment steps](#deployment-from-scratch)
+> **Direct link failing?** (`objects.githubusercontent.com` is often unreachable from mainland China.) Use a mirror:
+> <https://gh-proxy.com/https://github.com/chenyanovo2026/wuwa-tappo-chest-auto/releases/latest/download/wuwa-tappo-chest-auto.zip>
+> Alternatives: swap `gh-proxy.com` for `ghfast.top` or `ghproxy.net`.
+>
+> Also: [repository](https://github.com/chenyanovo2026/wuwa-tappo-chest-auto) · [Releases page](https://github.com/chenyanovo2026/wuwa-tappo-chest-auto/releases/latest) · [source zip](https://github.com/chenyanovo2026/wuwa-tappo-chest-auto/archive/refs/heads/main.zip) · [deployment steps](#deployment-from-scratch)
 
 A tiny Windows-only helper for the **Wuwa Tappo** desktop pet (Tauri 2 + WebView2): when the 30-minute chest cooldown expires, the chest is claimed automatically — no more clicking.
 

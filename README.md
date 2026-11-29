@@ -8,7 +8,11 @@
 >
 > 解压到固定目录 → 双击 `install.bat` → 完成，不需要管理员权限。
 >
-> 其他入口：[Release 页面（含更新日志）](https://github.com/chenyanovo2026/wuwa-tappo-chest-auto/releases/latest) · [源码 zip](https://github.com/chenyanovo2026/wuwa-tappo-chest-auto/archive/refs/heads/main.zip) · [部署步骤](#从零部署第一次用的人看这里)
+> **直连连不上？**（`objects.githubusercontent.com` 在国内经常不通）走镜像：
+> <https://gh-proxy.com/https://github.com/chenyanovo2026/wuwa-tappo-chest-auto/releases/latest/download/wuwa-tappo-chest-auto.zip>
+> 备选：把 `gh-proxy.com` 换成 `ghfast.top` 或 `ghproxy.net`。
+>
+> 其他入口：[仓库主页](https://github.com/chenyanovo2026/wuwa-tappo-chest-auto) · [Release 页面（含更新日志）](https://github.com/chenyanovo2026/wuwa-tappo-chest-auto/releases/latest) · [源码 zip](https://github.com/chenyanovo2026/wuwa-tappo-chest-auto/archive/refs/heads/main.zip) · [部署步骤](#从零部署第一次用的人看这里)
 
 一个给桌面宠物 **Wuwa Tappo（鸣潮桌宠）** 用的小工具：宝箱冷却好了以后自动领取，不用手点。
 

@@ -202,20 +202,9 @@ Two caveats:
 - Transparent is not click-through: the window is still there, so clicks on that corner are still swallowed by the pet (emote bubbles may pop up). Turn on "window passthrough" if that bothers you - this tool presses buttons through UI Automation rather than the mouse, so it keeps working.
 - Chests that finish cooling down while the pet is hidden are **not lost**: hiding for a while and showing it again claimed both accumulated chests within 8 seconds (two consecutive `CLAIM via=uia ... attempt=1` lines in the log).
 
-**One-click 0 % (the tray menu has no 0 %)**
+**How to get 0 % (the tray menu has no 0 %)**
 
-The four tray steps (25 / 50 / 75 / 100) are compiled into the pet's exe and cannot be extended from outside, so a fully invisible pet normally means opening the settings panel. `set-opacity.ps1` does that for you over UI Automation - no mouse movement, no focus stealing, no admin rights:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\set-opacity.ps1 -Percent 0    # invisible
-powershell -NoProfile -ExecutionPolicy Bypass -File .\set-opacity.ps1 -Percent 100  # visible
-powershell -NoProfile -ExecutionPolicy Bypass -File .\set-opacity.ps1               # print current value
-powershell -NoProfile -ExecutionPolicy Bypass -File .\set-opacity.ps1 -Toggle       # flip 0 % <-> 100 %
-```
-
-`install.bat` / `install.ps1` also drops a desktop shortcut that toggles 0 % <-> 100 % with a double click (no console window), and removes it again on uninstall.
-
-Output looks like `opacity 0 -> 100`. Exit codes: `2` = pet not running, `3` = settings panel unavailable, `4` = slider not found (usually the pet is in the "hidden" state - press F9 first).
+For "invisible but still claiming", set the opacity to **0 %**: the tray menu stops at 25 %, so open the pet's **settings → "pet opacity" and drag the slider to 0 %**. 0 % is rendering-only transparency - every element stays in the accessibility tree and claiming keeps working. Do not use "hide pet" (F9): that removes the whole UI from the tree, the log says `HIDDEN` and claiming pauses until you show it again.
 
 **Why does it skip chests during "game mode"?**
 In game mode, or when fullscreen detection kicks in, the pet hides and the chest UI is not rendered at all, so the log shows `IDLE` / `PET_WINDOW_NOT_FOUND`. That is app behaviour, not a bug. You can turn off "enter game mode on fullscreen" in the pet's settings.

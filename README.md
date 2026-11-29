@@ -193,7 +193,7 @@ Get-Content .\chest_auto.log -Tail 5
 | 做法 | 界面还在吗 | 还能自动领吗 |
 |---|---|---|
 | 右键托盘 → 隐藏桌宠 | ❌ 整个界面从无障碍树里摘掉 | ❌ 日志写 `HIDDEN`，暂停到重新显示 |
-| 托盘 → 窗口透明度 → 25%（托盘最低档）/ 设置里「桌宠透明度调节」→ 0% | ✅ 只是渲染透明，元素都在 | ✅ 照常 |
+| 托盘 → 窗口透明度 → 25%（托盘最低档）/ 设置 →「桌宠透明度调节」→ 0% | ✅ 只是渲染透明，元素都在 | ✅ 照常 |
 
 实测：`windowOpacity` 设成 `0` 时，无障碍树仍是完整的 29 个节点（`pet-dock` / `chest-reward-popup-layer` / `pet-toolbar` 全在），领取消完全没有变化。所以想要"看不见但不漏领"，把透明度拉到 0% 就行。
 
@@ -204,22 +204,7 @@ Get-Content .\chest_auto.log -Tail 5
 
 **怎么一键切到 0%（托盘菜单里没有 0%）**
 
-托盘那四个选项（25 / 50 / 75 / 100）是编译进桌宠 exe 的，外部改不了，所以想彻底看不见只能走设置面板。为此附了 `set-opacity.ps1`——它用 UI Automation 直接把设置面板里的滑杆设成任意值，全程不碰鼠标、不抢焦点、不需要管理员权限：
-
-```powershell
-# 0% 完全隐形
-powershell -NoProfile -ExecutionPolicy Bypass -File .\set-opacity.ps1 -Percent 0
-# 恢复显示
-powershell -NoProfile -ExecutionPolicy Bypass -File .\set-opacity.ps1 -Percent 100
-# 只读当前值
-powershell -NoProfile -ExecutionPolicy Bypass -File .\set-opacity.ps1
-# 在 0% 和 100% 之间来回切
-powershell -NoProfile -ExecutionPolicy Bypass -File .\set-opacity.ps1 -Toggle
-```
-
-跑 `install.bat` / `install.ps1` 时会在**桌面**建一个「桌宠隐身开关」快捷方式（图标是桌宠本体），双击即 0% ↔ 100% 切换，不弹黑框。卸载时一起删掉。
-
-输出形如 `opacity 0 -> 100`；退出码 `2` = 桌宠没在跑、`3` = 打不开设置面板、`4` = 找不到滑杆（通常是桌宠正处在「隐藏桌宠」状态，先按 F9 显示出来）。
+想要「看不见但照常领」，把透明度调到 **0%** 就行：托盘菜单最低只有 25%，要彻底看不见就到桌宠的 **设置 →「桌宠透明度调节」把滑杆拉到 0%**。0% 只是渲染透明，元素全在，自动领取不受影响；而「隐藏桌宠」（F9）是把界面从无障碍树里摘掉，日志会写 `HIDDEN` 并暂停领取，直到你重新显示。
 
 **Q：为什么桌宠进「游戏模式」时不领？**
 进入游戏模式或全屏检测生效时，桌宠会隐藏、宝箱 UI 也不渲染，此时日志是 `IDLE`/`PET_WINDOW_NOT_FOUND`。这是 app 的行为，不是脚本故障。可以在设置里关掉「全屏进入游戏模式」。

@@ -186,6 +186,22 @@ Usually not. The script re-resolves the window every round by process name + win
 **Will I get banned?**
 The tool does one thing: press a normal button in a normal UI, roughly once every 30 minutes. It does not touch game memory, inject code or modify client files. Third-party tool risk cannot be guaranteed by the author — judge for yourself.
 
+**I do not want to see the pet but still want chests claimed - what do I do? Use opacity, not "hide".**
+
+These are two different mechanisms and give opposite results:
+
+| How | Is the UI still there | Can it still claim |
+|---|---|---|
+| Tray menu -> hide pet | No - the whole UI leaves the accessibility tree | No - the log says `HIDDEN` until it is shown again |
+| Tray menu -> window opacity -> 0% (or the opacity slider in settings) | Yes - only the rendering is transparent | Yes, unchanged |
+
+Measured on v1.0.3: with `windowOpacity = 0` the tree still exposes all 29 nodes (`pet-dock`, `chest-reward-popup-layer`, `pet-toolbar`...), so claiming works exactly as before. Set the opacity to 0% if you want an invisible pet that never misses a chest.
+
+Two caveats:
+
+- Transparent is not click-through: the window is still there, so clicks on that corner are still swallowed by the pet (emote bubbles may pop up). Turn on "window passthrough" if that bothers you - this tool presses buttons through UI Automation rather than the mouse, so it keeps working.
+- Chests that finish cooling down while the pet is hidden are **not lost**: hiding for a while and showing it again claimed both accumulated chests within 8 seconds (two consecutive `CLAIM via=uia ... attempt=1` lines in the log).
+
 **Why does it skip chests during "game mode"?**
 In game mode, or when fullscreen detection kicks in, the pet hides and the chest UI is not rendered at all, so the log shows `IDLE` / `PET_WINDOW_NOT_FOUND`. That is app behaviour, not a bug. You can turn off "enter game mode on fullscreen" in the pet's settings.
 

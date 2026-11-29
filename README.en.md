@@ -1,0 +1,183 @@
+# Wuwa Tappo Chest Auto-Claimer
+
+**English** | [中文](README.md)
+
+A tiny Windows-only helper for the **Wuwa Tappo** desktop pet (Tauri 2 + WebView2): when the 30-minute chest cooldown expires, the chest is claimed automatically — no more clicking.
+
+- No administrator rights (UIA can invoke elements of an elevated window, which is the whole trick — see below)
+- No cursor movement, no focus stealing, no popups: it runs invisibly and does not get in your way
+- One PowerShell script, a few dozen lines of logic, easy to read and change
+
+---
+
+## Disclaimer
+
+- **Unofficial.** Not affiliated with Kuro Games or the Wuwa Tappo developers.
+- "Wuthering Waves", "Wuwa Tappo" and all related names, icons and artwork belong to their owners. **This repository contains no game assets**, only automation scripts.
+- This tool **reproduces normal user input**. Using third-party tools may violate the terms of service. **Use at your own risk**, including account risk. The author takes no responsibility for any consequences.
+- Provided mainly as a reference for how to drive a WebView2 app with Windows UI Automation.
+
+---
+
+## Requirements
+
+- Windows 10 / 11, PowerShell 5.1 (built in — nothing to install)
+- Wuwa Tappo installed and logged in, the pet visible on screen (this tool does not start it)
+- **No administrator rights needed**
+
+## Deployment from scratch
+
+### 1. Make sure the pet works
+
+Start Wuwa Tappo and click the pet once: two countdown bubbles (`12:34` style) appear next to it. That means the chest mechanism is alive.
+
+### 2. Download into a permanent folder
+
+```powershell
+git clone https://github.com/chenyanovo2026/wuwa-tappo-chest-auto.git D:\tools\wuwa-tappo-chest-auto
+```
+
+No git? Use **Code → Download ZIP** and extract to a **permanent** path such as `D:\tools\wuwa-tappo-chest-auto`.
+
+> ⚠️ Do not keep it in `Downloads` or a temp folder: the autostart entry stores this path. Move or delete the folder and autostart breaks.
+
+### 3. Unblock the downloaded files (ZIP only)
+
+Right-click the ZIP → **Properties** → tick **Unblock** → OK, *then* extract. Already extracted? Run once inside the folder:
+
+```powershell
+Get-ChildItem -Recurse | Unblock-File
+```
+
+Otherwise the "downloaded from the Internet" mark may stop Windows from running the scripts.
+
+### 4. Install (pick one)
+
+**A. Easiest: double-click `install.bat`**
+
+**B. Command line:**
+
+```powershell
+cd D:\tools\wuwa-tappo-chest-auto
+powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
+```
+
+It writes a startup entry to `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\WuwaTappoChestAuto.vbs`, stops any older instance and starts a fresh hidden one right away. From then on it starts with every logon; the pet does not even have to be running yet (the script waits).
+
+> Why not a scheduled task: without admin rights `schtasks /create` returns `Access is denied`, while the Startup folder needs no privileges at all.
+
+### 5. Verify
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\chest_auto.ps1 -Once
+Get-Content .\chest_auto.log -Tail 5
+```
+
+`IDLE no chest button` means the pet was found and chests are on cooldown (normal). Then just wait: within 8 seconds after a cooldown expires the log shows
+
+```
+[2026-11-29 14:26:11] CLAIM via=uia cls=reward-btn center=2513,1272 attempt=1
+```
+
+### 6. Day to day
+
+- Nothing to do. Check the log for `CLAIM` / `IDLE` if you are curious.
+- Stop and remove autostart: double-click `uninstall.bat` (or `install.ps1 -Uninstall`).
+- Temporarily stop: end that `powershell.exe` in Task Manager, or create a `stop.flag` file in the folder — the loop exits on its next round.
+- Run in the foreground only: `install.ps1 -Uninstall`, then run `chest_auto.ps1`; closing the window stops it.
+
+### 7. Troubleshooting
+
+| Symptom | Cause / fix |
+| --- | --- |
+| `install.bat` flashes and closes | Run `install.ps1` from a PowerShell window to see the error; usually an incomplete extraction |
+| Log says `PET_NOT_RUNNING` | The pet is not running, or its process name changed (`-ProcessName`) |
+| Log says `PET_WINDOW_NOT_FOUND` | The pet is hidden by game mode, or the window title changed after an update (`-WindowTitle`) |
+| Always `IDLE` although a chest is clickable | The accessibility tree is not readable (major version change) — open an issue with the log |
+| `WARN countdown=00:0x ... no claim button` | Class name changed; the mouse fallback already kicked in — still worth an issue |
+| Antivirus complains | Everything is plain-text PowerShell plus one VBS launcher, audit it yourself |
+| New PC / another Windows user | Install once per user (the Startup folder is per-user) |
+
+---
+
+## How it works
+
+Wuwa Tappo is a Tauri 2 + WebView2 app, so the chest UI is plain DOM. Two findings matter:
+
+**1. Mouse injection does not work (unless you are elevated)**
+
+The pet is started by a scheduled task with `RunLevel=Highest`, i.e. it runs **as administrator**. While an elevated window owns the foreground, a medium-integrity process sees:
+
+- `SetCursorPos()` returns `False`, `GetLastError() = 203 (ERROR_ACCESS_DENIED)`, the cursor does not move
+- `SendInput()` reports success but the events are silently dropped by UIPI
+- `AttachThreadInput()` fails across integrity levels
+
+So "screenshot → find coordinates → click" is a dead end at normal privileges.
+
+**2. UI Automation can read *and* press**
+
+UIA lets a lower-privilege client read and `Invoke` elements of a higher-privilege window. Dumping the pet's WebView2 accessibility tree shows the chest in one of three states:
+
+| State | DOM |
+| --- | --- |
+| Cooling down | `Group.reward-anchor` contains `Image.reward-countdown`; the element's **Name is the remaining time** (`12:34`) |
+| **Claimable** | The same spot becomes `Button.reward-btn` |
+| Claimed | `Image.chest-reward-popup … playing` appears, `reward-countdown` resets to `29:59` |
+
+Every 8 seconds the script walks the pet window's raw tree by hand and, when it finds a button whose class mentions `reward`/`chest`/`treasure`, calls `InvokePattern.Invoke()`.
+
+> Why walk manually: `FindAll(Descendants, …)` uses the Control View, which filters out elements like `setting-switch` and `reward-btn` and returns zero results. Only `TreeWalker.RawViewWalker` shows them.
+
+## Parameters
+
+| Parameter | Default | Meaning |
+| --- | --- | --- |
+| `-IntervalSec` | `8` | Scan interval in seconds |
+| `-LogPath` | `<script folder>\chest_auto.log` | Log file, rotated above 512 KB |
+| `-ProcessName` | `WuwaTappo` | Process name without `.exe` |
+| `-WindowClass` | `Tauri Window` | Pet top-level window class |
+| `-WindowTitle` | `Wuwa Tappo` | Pet top-level window title |
+| `-Once` | off | Scan once and exit (handy for testing) |
+
+## Reading the log
+
+```
+[2026-11-29 13:57:24] START interval=8s once=False pid=5352 match=(?i)(reward|chest|treasure)
+[2026-11-29 14:26:11] CLAIM via=uia cls=reward-btn center=2513,1272 attempt=1
+[2026-11-29 14:26:12] IDLE no chest button
+```
+
+| Line | Meaning |
+| --- | --- |
+| `CLAIM via=uia` | Claimed successfully (confirmed by the server) |
+| `CLAIM via=click` | UIA failed, the mouse fallback worked |
+| `IDLE no chest button` | Heartbeat every 5 minutes, nothing claimable |
+| `WARN countdown=00:04 … no claim button` | Cooldown ended but no button appeared: usually a renamed class after an app update; a fallback click is attempted |
+| `PET_NOT_RUNNING` / `PET_WINDOW_NOT_FOUND` | Pet not running, or hidden (e.g. game mode) |
+
+## FAQ
+
+**Does an app update break it?**
+Usually not. The script re-resolves the window every round by process name + window class + title, so restarts and PID changes are fine. The real risk is the `reward-btn` class being renamed, which is why matching is a loose "button whose class mentions `reward`/`chest`/`treasure`", with a `WARN` + fallback click when a countdown hits zero and no button shows up.
+
+**Will I get banned?**
+The tool does one thing: press a normal button in a normal UI, roughly once every 30 minutes. It does not touch game memory, inject code or modify client files. Third-party tool risk cannot be guaranteed by the author — judge for yourself.
+
+**Why does it skip chests during "game mode"?**
+In game mode, or when fullscreen detection kicks in, the pet hides and the chest UI is not rendered at all, so the log shows `IDLE` / `PET_WINDOW_NOT_FOUND`. That is app behaviour, not a bug. You can turn off "enter game mode on fullscreen" in the pet's settings.
+
+**Two chests?**
+There is a `reward-anchor` on each side of the pet with independent cooldowns; both are handled.
+
+**Multiple monitors / display scaling?**
+UIA returns physical pixels and no DPI conversion is needed; coordinates are only used for the log and the mouse fallback, so scaling does not affect detection.
+
+## Known limitations
+
+- Windows only (UIA + WebView2)
+- Depends on WebView2 exposing its accessibility tree. If a future build disables that, UIA sees nothing (the log then stays at `IDLE`) — the only "silent failure" mode
+- Class names are implementation details; a major redesign may need the match pattern updated (one regex)
+
+## License
+
+MIT, see [LICENSE](LICENSE).

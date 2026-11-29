@@ -1,4 +1,6 @@
-# Wuwa Tappo 宝箱自动领取 / Chest Auto-Claimer
+# Wuwa Tappo 宝箱自动领取
+
+**中文** | [English](README.en.md)
 
 一个给桌面宠物 **Wuwa Tappo（鸣潮桌宠）** 用的小工具：宝箱冷却好了以后自动领取，不用手点。
 

@@ -1,8 +1,10 @@
 # Wuwa Tappo 宝箱自动领取
 
+[![release](https://img.shields.io/github/v/release/chenyanovo2026/wuwa-tappo-chest-auto?label=release&color=orange)](https://github.com/chenyanovo2026/wuwa-tappo-chest-auto/releases/latest) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![platform](https://img.shields.io/badge/platform-Windows-lightgrey)](#)
+
 **中文** | [English](README.en.md)
 
-> ### 📦 [点这里直接下载 wuwa-tappo-chest-auto-v1.0.0.zip](https://github.com/chenyanovo2026/wuwa-tappo-chest-auto/releases/download/v1.0.0/wuwa-tappo-chest-auto-v1.0.0.zip)
+> ### 📦 [点这里直接下载最新版 wuwa-tappo-chest-auto.zip](https://github.com/chenyanovo2026/wuwa-tappo-chest-auto/releases/latest/download/wuwa-tappo-chest-auto.zip)
 >
 > 解压到固定目录 → 双击 `install.bat` → 完成，不需要管理员权限。
 >
@@ -186,6 +188,25 @@ UIA 返回的是物理像素坐标，不需要做 DPI 换算；坐标只是用�
 - 只适用于 Windows（UIA + WebView2）
 - 依赖 WebView2 暴露无障碍树；若某天开发者关闭了 accessibility 支持，UIA 会读不到任何元素（日志会一直是 `IDLE`），那是唯一一种"静默失效"
 - class 名属于实现细节，大版本更新后可能需要更新匹配规则（改一个正则即可）
+
+## 发版 / Releasing
+
+版本号只有一个来源：`version.txt`。改完代码后：
+
+```powershell
+"1.0.1" | Set-Content version.txt   # 1. 定版本
+.\release.ps1                       # 2. 打包 + 建 tag + 上传资产
+git add version.txt; git commit -m "chore: release v1.0.1"; git push
+```
+
+`release.ps1` 每次上传两个内容相同的 zip：
+
+| 资产 | 用途 |
+| --- | --- |
+| `wuwa-tappo-chest-auto.zip` | **无版本号**，README 所有下载链接都指向它，配合 `/releases/latest/download/` 永不过期 |
+| `wuwa-tappo-chest-auto-v1.0.1.zip` | 带版本号，存档和老链接用 |
+
+所以**发版时不需要改 README**，改一个 `version.txt` 就够了。README 顶部的 release 徽章也会跟着最新 tag 自动变。
 
 ## 许可证 / License
 

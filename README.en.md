@@ -1,8 +1,10 @@
 # Wuwa Tappo Chest Auto-Claimer
 
+[![release](https://img.shields.io/github/v/release/chenyanovo2026/wuwa-tappo-chest-auto?label=release&color=orange)](https://github.com/chenyanovo2026/wuwa-tappo-chest-auto/releases/latest) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![platform](https://img.shields.io/badge/platform-Windows-lightgrey)](#)
+
 **English** | [中文](README.md)
 
-> ### 📦 [Download wuwa-tappo-chest-auto-v1.0.0.zip](https://github.com/chenyanovo2026/wuwa-tappo-chest-auto/releases/download/v1.0.0/wuwa-tappo-chest-auto-v1.0.0.zip)
+> ### 📦 [Download the latest wuwa-tappo-chest-auto.zip](https://github.com/chenyanovo2026/wuwa-tappo-chest-auto/releases/latest/download/wuwa-tappo-chest-auto.zip)
 >
 > Extract into a permanent folder → double-click `install.bat` → done. No administrator rights needed.
 >
@@ -183,6 +185,21 @@ UIA returns physical pixels and no DPI conversion is needed; coordinates are onl
 - Windows only (UIA + WebView2)
 - Depends on WebView2 exposing its accessibility tree. If a future build disables that, UIA sees nothing (the log then stays at `IDLE`) — the only "silent failure" mode
 - Class names are implementation details; a major redesign may need the match pattern updated (one regex)
+
+## Releasing
+
+The version lives in one place: `version.txt`. After changing code:
+
+```powershell
+"1.0.1" | Set-Content version.txt   # 1. pick the version
+.\release.ps1                       # 2. build + tag + upload assets
+git add version.txt; git commit -m "chore: release v1.0.1"; git push
+```
+
+Each release uploads two identical zips: `wuwa-tappo-chest-auto.zip` (no version in the
+name, linked via `/releases/latest/download/`, never rots) and
+`wuwa-tappo-chest-auto-v1.0.1.zip` (versioned, for archives and old links).
+No README edit is needed when releasing.
 
 ## License
 

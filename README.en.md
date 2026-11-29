@@ -11,6 +11,9 @@
 >
 > ⚠️ The exe is unsigned, so Windows SmartScreen may say "Windows protected your PC": click **More info → Run anyway**.
 >
+> The installer lets you **pick the install folder** (default `%LOCALAPPDATA%\WuwaTappoChestAuto`) and **switch between Chinese and English**; both choices are remembered.
+> Silent mode: `WuwaTappoChestAuto-Setup.exe /silent /dir:"D:\tools\WuwaTappoChestAuto" /lang:en`
+>
 > Prefer a portable copy: download [wuwa-tappo-chest-auto.zip](https://github.com/chenyanovo2026/wuwa-tappo-chest-auto/releases/latest/download/wuwa-tappo-chest-auto.zip), extract it somewhere permanent and double-click `install.bat`.
 >
 > **Direct link failing?** (`objects.githubusercontent.com` is often unreachable from mainland China.) Prefix the URL with a mirror:

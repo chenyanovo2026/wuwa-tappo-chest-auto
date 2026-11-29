@@ -11,6 +11,9 @@
 >
 > ⚠️ 这个 exe 没有数字签名，Windows 可能提示「Windows 已保护你的电脑」：点**更多信息 → 仍要运行**。
 >
+> 装的时候可以**自己选目录**（默认 `%LOCALAPPDATA%\WuwaTappoChestAuto`），也可以**切中 / 英文界面**；选择会被记住。
+> 静默安装：`WuwaTappoChestAuto-Setup.exe /silent /dir:"D:\tools\WuwaTappoChestAuto" /lang:en`
+>
 > 偏好手动/便携：下载 [wuwa-tappo-chest-auto.zip](https://github.com/chenyanovo2026/wuwa-tappo-chest-auto/releases/latest/download/wuwa-tappo-chest-auto.zip)，解压到固定目录后双击 `install.bat`。
 >
 > **直连连不上？**（`objects.githubusercontent.com` 在国内经常不通）走镜像：把 `gh-proxy.com/` 加在原地址前面

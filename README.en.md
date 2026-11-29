@@ -2,6 +2,12 @@
 
 **English** | [中文](README.md)
 
+> ### 📦 [Download wuwa-tappo-chest-auto-v1.0.0.zip](https://github.com/chenyanovo2026/wuwa-tappo-chest-auto/releases/download/v1.0.0/wuwa-tappo-chest-auto-v1.0.0.zip)
+>
+> Extract into a permanent folder → double-click `install.bat` → done. No administrator rights needed.
+>
+> Also: [Releases page](https://github.com/chenyanovo2026/wuwa-tappo-chest-auto/releases/latest) · [source zip](https://github.com/chenyanovo2026/wuwa-tappo-chest-auto/archive/refs/heads/main.zip) · [deployment steps](#deployment-from-scratch)
+
 A tiny Windows-only helper for the **Wuwa Tappo** desktop pet (Tauri 2 + WebView2): when the 30-minute chest cooldown expires, the chest is claimed automatically — no more clicking.
 
 - No administrator rights (UIA can invoke elements of an elevated window, which is the whole trick — see below)

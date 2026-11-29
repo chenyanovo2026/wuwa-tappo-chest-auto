@@ -2,6 +2,12 @@
 
 **中文** | [English](README.en.md)
 
+> ### 📦 [点这里直接下载 wuwa-tappo-chest-auto-v1.0.0.zip](https://github.com/chenyanovo2026/wuwa-tappo-chest-auto/releases/download/v1.0.0/wuwa-tappo-chest-auto-v1.0.0.zip)
+>
+> 解压到固定目录 → 双击 `install.bat` → 完成，不需要管理员权限。
+>
+> 其他入口：[Release 页面（含更新日志）](https://github.com/chenyanovo2026/wuwa-tappo-chest-auto/releases/latest) · [源码 zip](https://github.com/chenyanovo2026/wuwa-tappo-chest-auto/archive/refs/heads/main.zip) · [部署步骤](#从零部署第一次用的人看这里)
+
 一个给桌面宠物 **Wuwa Tappo（鸣潮桌宠）** 用的小工具：宝箱冷却好了以后自动领取，不用手点。
 
 A tiny Windows-only auto-clicker for the **Wuwa Tappo** desktop pet (Tauri 2 + WebView2): when the 30-minute chest cooldown expires, the chest is claimed automatically.

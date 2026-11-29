@@ -51,37 +51,80 @@ UIA 允许较低权限的客户端读取并 `Invoke` 高权限窗口的元素。
 
 ## 环境要求 / Requirements
 
-- Windows 10 / 11，PowerShell 5.1（系统自带）
-- Wuwa Tappo 正在运行（本工具不会启动它）
-- 不需要管理员权限
+- Windows 10 / 11，PowerShell 5.1（系统自带，不用装任何东西）
+- Wuwa Tappo 已安装并登录，桌宠能正常显示（本工具不负责启动它）
+- **不需要管理员权限**
 
-## 快速开始 / Quick start
+## 从零部署（第一次用的人看这里）
+
+### 1. 确认前置条件
+
+桌宠先跑起来，随便点一下桌宠本体，看到右边冒出倒计时气泡（`12:34` 这种）就说明它已经在工作、宝箱机制正常。
+
+### 2. 下载并放到固定目录
 
 ```powershell
-# 1. 试跑一次，看日志有没有 IDLE / CLAIM
-powershell -NoProfile -ExecutionPolicy Bypass -File .\chest_auto.ps1 -Once
+git clone https://github.com/chenyanovo2026/wuwa-tappo-chest-auto.git D:\tools\wuwa-tappo-chest-auto
+```
 
-# 2. 常驻运行（前台窗口，关掉就停）
-powershell -NoProfile -ExecutionPolicy Bypass -File .\chest_auto.ps1
+不用 git 就点页面右上角 **Code → Download ZIP**，解压到一个**固定的目录**，例如 `D:\tools\wuwa-tappo-chest-auto`。
 
-# 3. 或者后台 + 开机自启（推荐）
+> ⚠️ 别留在「下载」文件夹或桌面临时目录里：开机自启记录的是这个路径，你搬走或删掉，自启就失效了。
+
+### 3. 解除下载锁定（仅 ZIP 下载需要）
+
+Windows 会给下载来的脚本打上「来自 Internet」标记，某些环境下会导致脚本不执行。右键 ZIP → **属性** → 勾选 **解除锁定** → 确定，**再**解压。已经解压了就进目录执行一次：
+
+```powershell
+Get-ChildItem -Recurse | Unblock-File
+```
+
+### 4. 安装（二选一）
+
+**A. 最简单：双击 `install.bat`**
+
+**B. 命令行：**
+
+```powershell
+cd D:\tools\wuwa-tappo-chest-auto
 powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
-`install.ps1` 会把一个 VBScript 放进启动文件夹（`%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\WuwaTappoChestAuto.vbs`），登录后自动无窗口启动，**不使用 `schtasks`**（普通权限下 `schtasks /create` 会 `Access is denied`）。
+它做了三件事：把启动项写进 `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\WuwaTappoChestAuto.vbs`、停掉旧的实例、立刻在后台无窗口启动一份。以后每次登录 Windows 会自动起来，桌宠开没开都不影响（脚本自己会等）。
 
-停止 / 卸载自启：
+> 为什么不用「计划任务」：普通权限下 `schtasks /create` 会返回 `Access is denied`，而启动文件夹不需要任何权限，效果一样。
+
+### 5. 验证
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -Uninstall
-
-# 只想停当前进程、保留自启：
-Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" |
-  Where-Object { $_.CommandLine -like '*chest_auto.ps1*' } |
-  ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
+powershell -NoProfile -ExecutionPolicy Bypass -File .\chest_auto.ps1 -Once
+Get-Content .\chest_auto.log -Tail 5
 ```
 
-也可以随时在脚本目录创建 `stop.flag`，循环会在下一轮自行退出。
+看到 `IDLE no chest button` 就说明**能读到桌宠**、只是宝箱还在冷却（这是正常的）。然后什么都不用做，等冷却结束，最多 8 秒内日志会出现：
+
+```
+[2026-11-29 14:26:11] CLAIM via=uia cls=reward-btn center=2513,1272 attempt=1
+```
+
+### 6. 平时怎么用
+
+- 完全不用管。想确认活着就看一眼日志的 `CLAIM` / `IDLE`。
+- 停止并移除自启：双击 `uninstall.bat`（或 `install.ps1 -Uninstall`）。
+- 只临时停一下：任务管理器结束掉那个 `powershell.exe`，或在目录里建一个 `stop.flag` 文件，下一轮循环会自己退出。
+- 手动前台运行（不装自启）：`install.ps1 -Uninstall` 后用 `chest_auto.ps1` 直接跑，关窗口即停。
+
+### 7. 装完不工作的排查顺序
+
+| 现象 | 原因 / 处置 |
+| --- | --- |
+| 双击 `install.bat` 窗口一闪就没 | 用 PowerShell 手动执行 `install.ps1` 看报错；多半是解压不完整或路径带奇怪字符 |
+| 日志 `PET_NOT_RUNNING` | 桌宠没开，或它换了进程名（`-ProcessName` 指定） |
+| 日志 `PET_WINDOW_NOT_FOUND` | 桌宠在「游戏模式」被隐藏、或更新后窗口标题变了（`-WindowTitle` 指定） |
+| 一直 `IDLE` 但宝箱明明可点 | 说明读不到无障碍树（版本大改），提 issue 并附日志 |
+| `WARN countdown=00:0x ... no claim button` | class 名被改，脚本已用鼠标兜底；长期请提 issue |
+| 被杀毒软件报毒 | 全是明文 PowerShell + 一个 VBS 启动器，可自行审阅；不放心就别用 |
+| 换了一台电脑 / 换了 Windows 用户 | 每个用户各装一份（启动文件夹是每个用户独立的） |
 
 ## 参数 / Parameters
 

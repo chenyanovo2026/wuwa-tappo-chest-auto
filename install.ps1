@@ -1,0 +1,75 @@
+#Requires -Version 5.1
+<#
+.SYNOPSIS
+    Installs (or removes) the Wuwa Tappo chest auto-claimer autostart entry.
+
+.DESCRIPTION
+    Installs a small VBScript into the current user's Startup folder so the
+    auto-claimer starts silently at logon. No administrator rights required.
+
+    -Uninstall removes the Startup entry and stops a running auto-claimer.
+
+.EXAMPLE
+    powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
+
+.EXAMPLE
+    powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -Uninstall
+#>
+param(
+    [switch]$Uninstall
+)
+
+$ErrorActionPreference = 'Stop'
+
+$startup = [Environment]::GetFolderPath('Startup')
+$entryName = 'WuwaTappoChestAuto.vbs'
+$target = Join-Path $startup $entryName
+$scriptPath = Join-Path $PSScriptRoot 'chest_auto.ps1'
+
+function Stop-AutoClaimer {
+    $procs = Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" -ErrorAction SilentlyContinue |
+        Where-Object { $_.CommandLine -and $_.CommandLine -like '*chest_auto.ps1*' }
+    foreach ($p in $procs) {
+        try {
+            Stop-Process -Id $p.ProcessId -Force -ErrorAction Stop
+            Write-Host ("stopped auto-claimer pid {0}" -f $p.ProcessId)
+        } catch {
+            Write-Host ("could not stop pid {0}: {1}" -f $p.ProcessId, $_.Exception.Message)
+        }
+    }
+}
+
+if (-not (Test-Path $scriptPath)) {
+    throw "chest_auto.ps1 not found next to this script: $scriptPath"
+}
+
+if ($Uninstall) {
+    if (Test-Path $target) {
+        Remove-Item $target -Force
+        Write-Host ("removed autostart entry: {0}" -f $target)
+    } else {
+        Write-Host 'autostart entry was not installed'
+    }
+    Stop-AutoClaimer
+    return
+}
+
+# The Startup entry contains absolute paths so it keeps working no matter
+# where it is launched from.
+$vbs = @"
+Option Explicit
+Dim sh
+Set sh = CreateObject("WScript.Shell")
+sh.CurrentDirectory = "$PSScriptRoot"
+sh.Run "powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ""$scriptPath""", 0, False
+"@
+Set-Content -Path $target -Value $vbs -Encoding ASCII
+Write-Host ("installed autostart entry: {0}" -f $target)
+
+Stop-AutoClaimer
+Start-Process -FilePath 'wscript.exe' -ArgumentList ('"' + $target + '"') -WindowStyle Hidden
+Write-Host 'auto-claimer started'
+
+Write-Host ''
+Write-Host 'Log:      ' (Join-Path $PSScriptRoot 'chest_auto.log')
+Write-Host 'Stop now: powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -Uninstall'

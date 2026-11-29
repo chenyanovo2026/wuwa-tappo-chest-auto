@@ -107,8 +107,18 @@ if (-not $existing) {
         return
     }
     # Tag is created by gh itself; the tag is only a marker, the assets are what users get.
-    $notes = if ($NotesFile) { Get-Content -Raw $NotesFile } else { "Release $Tag" }
-    & gh release create $Tag -R $repoArg --title "$Tag" --notes $notes
+    # Notes are read as UTF-8 explicitly and handed to gh through a UTF-8 file:
+    # Windows PowerShell 5.1 defaults Get-Content to the ANSI codepage, which
+    # turns Chinese notes into garbage (it looks fine in the source file, broken
+    # on the release page), and a long multi-line --notes argument is fragile.
+    $notesPath = Join-Path ([System.IO.Path]::GetTempPath()) ("wuwa-notes-" + $Tag + ".md")
+    if ($NotesFile) {
+        $notes = Get-Content -Raw -Encoding UTF8 $NotesFile
+    } else {
+        $notes = "Release $Tag"
+    }
+    [System.IO.File]::WriteAllText($notesPath, $notes, (New-Object System.Text.UTF8Encoding($false)))
+    & gh release create $Tag -R $repoArg --title "$Tag" --notes-file $notesPath
     if ($LASTEXITCODE -ne 0) { throw "gh release create failed" }
 } elseif ($WhatIf) {
     Write-Host "[whatif] would upload to existing release $Tag"

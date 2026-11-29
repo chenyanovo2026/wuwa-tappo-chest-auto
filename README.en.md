@@ -158,7 +158,7 @@ Every 8 seconds the script walks the pet window's raw tree by hand and, when it 
 | `CLAIM via=uia` | Claimed successfully (confirmed by the server) |
 | `CLAIM via=click` | UIA failed, the mouse fallback worked |
 | `IDLE no chest button` | Heartbeat every 5 minutes, nothing claimable |
-| `WARN countdown=00:04 … no claim button` | Cooldown ended but no button appeared: usually a renamed class after an app update; a fallback click is attempted |
+| `WARN countdown=00:00 … no claim button` | Countdown hit zero and stayed there for three scans (~24 s) without a button: usually a renamed class after an app update; only then a fallback click is attempted |
 | `PET_NOT_RUNNING` / `PET_WINDOW_NOT_FOUND` | Pet not running, or hidden (e.g. game mode) |
 
 ## FAQ

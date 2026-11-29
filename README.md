@@ -158,7 +158,7 @@ Get-Content .\chest_auto.log -Tail 5
 | `CLAIM via=uia` | 成功领取（服务端已确认） |
 | `CLAIM via=click` | UIA 失败，退化到鼠标点击后成功 |
 | `IDLE no chest button` | 每 5 分钟一条心跳，当前没有可领宝箱 |
-| `WARN countdown=00:04 … no claim button` | 倒计时到点了却没出现按钮：多半是 app 更新改了 class 名，脚本会先试一次鼠标兜底 |
+| `WARN countdown=00:00 … no claim button` | 倒计时归零后连续三轮（约 24 秒）都没长出领取按钮：多半是 app 更新改了 class 名，此时才试一次鼠标兜底 |
 | `PET_NOT_RUNNING` / `PET_WINDOW_NOT_FOUND` | 桌宠没开，或窗口被隐藏（如进入游戏模式） |
 
 ## 常见问题 / FAQ

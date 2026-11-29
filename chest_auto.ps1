@@ -87,6 +87,7 @@ $Walker = [System.Windows.Automation.TreeWalker]::RawViewWalker
 $script:lastIdle = (Get-Date).AddSeconds(-600)
 $script:lastMissing = (Get-Date).AddSeconds(-600)
 $script:warnAt = @{}
+$script:stuck = @{}
 
 function Write-Log([string]$msg) {
     try {
@@ -251,10 +252,20 @@ while ($true) {
                 $name = [string]$c.Name
                 $secs = 999
                 if ($name -match '^(\d{1,2}):(\d{2})$') { $secs = ([int]$Matches[1]) * 60 + [int]$Matches[2] }
-                if ($secs -gt 10) { continue }
+                if ($secs -gt 1) { continue }
 
                 $r = $c.BoundingRectangle
                 $key = ('cd-{0},{1}' -f [int]$r.X, [int]$r.Y)
+
+                # A countdown sitting at 00:00 without a claim button is the only
+                # suspicious case: the button normally shows up the same moment the
+                # countdown expires. Require it to stay that way for a few scans
+                # before touching the mouse, so the normal last seconds of a
+                # countdown never trigger a click.
+                if (-not $script:stuck.ContainsKey($key)) { $script:stuck[$key] = 0 }
+                $script:stuck[$key] = $script:stuck[$key] + 1
+                if ($script:stuck[$key] -lt 3) { continue }
+
                 $last = (Get-Date).AddSeconds(-120)
                 if ($script:warnAt.ContainsKey($key)) { $last = $script:warnAt[$key] }
                 if (((Get-Date) - $last).TotalSeconds -ge 120) {
@@ -269,6 +280,8 @@ while ($true) {
             } catch { }
         }
     }
+
+    if ($claimed -gt 0) { $script:stuck.Clear() }
 
     if ($claimed -eq 0 -and $pending -eq 0) {
         if (((Get-Date) - $script:lastIdle).TotalSeconds -ge 300) {

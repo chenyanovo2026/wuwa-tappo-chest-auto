@@ -31,6 +31,7 @@ $root = $PSScriptRoot
 $owner = 'chenyanovo2026'
 $repo = 'wuwa-tappo-chest-auto'
 $asset = 'wuwa-tappo-chest-auto.zip'          # versionless: the permanent link
+$setupAsset = 'WuwaTappoChestAuto-Setup.exe'  # double-click installer, built from the zip above
 
 # Files that ship to users. Maintainer-only files (release.ps1, .git and friends) stay out.
 $files = @(
@@ -85,6 +86,12 @@ $versionedZip = Join-Path $dist ("wuwa-tappo-chest-auto-{0}.zip" -f $Tag)
 New-Zip $plainZip
 New-Zip $versionedZip
 
+# The zip is the payload; the Setup.exe is what most people should download.
+# Built with the .NET Framework compiler that ships with Windows - no SDK needed.
+$setupExe = Join-Path $dist $setupAsset
+& (Join-Path $root 'build-setup.ps1') -Payload $plainZip -Out $setupExe
+if (-not (Test-Path $setupExe)) { throw "setup exe was not built: $setupExe" }
+
 $repoArg = "$owner/$repo"
 $existing = $null
 try {
@@ -108,15 +115,17 @@ if (-not $existing) {
     return
 }
 
-# Both names are uploaded: the versionless one backs the permanent README link,
+# Both zip names are uploaded: the versionless one backs the permanent README link,
 # the versioned one keeps old direct links working after the next release.
-& gh release upload $Tag $plainZip $versionedZip -R $repoArg --clobber
+# The Setup.exe rides along so the "double-click and go" link never rots either.
+& gh release upload $Tag $plainZip $versionedZip $setupExe -R $repoArg --clobber
 if ($LASTEXITCODE -ne 0) { throw "gh release upload failed" }
 
 Write-Host ''
 Write-Host "release $Tag is live:"
 Write-Host "  https://github.com/$repoArg/releases/tag/$Tag"
-Write-Host "  permanent link: https://github.com/$repoArg/releases/latest/download/$asset"
+Write-Host "  installer: https://github.com/$repoArg/releases/latest/download/$setupAsset"
+Write-Host "  portable:  https://github.com/$repoArg/releases/latest/download/$asset"
 Write-Host ''
 Write-Host 'Remember to push version.txt if it changed:'
 Write-Host "  git -C `"$root`" add version.txt && git commit -m `"chore: release $Tag`" && git push"

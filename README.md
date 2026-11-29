@@ -4,12 +4,17 @@
 
 **中文** | [English](README.en.md)
 
-> ### 📦 [点这里直接下载最新版 wuwa-tappo-chest-auto.zip](https://github.com/chenyanovo2026/wuwa-tappo-chest-auto/releases/latest/download/wuwa-tappo-chest-auto.zip)
+> ### 🖱️ [下载 WuwaTappoChestAuto-Setup.exe](https://github.com/chenyanovo2026/wuwa-tappo-chest-auto/releases/latest/download/WuwaTappoChestAuto-Setup.exe)
 >
-> 解压到固定目录 → 双击 `install.bat` → 完成，不需要管理员权限。
+> **双击这个 exe，点「安装 / 更新」，就装好了** —— 不用解压、不用碰 .bat、不需要管理员权限。
+> 它会装到 `%LOCALAPPDATA%\WuwaTappoChestAuto` 并写好开机自启；以后想卸载，再打开同一个 exe 点「卸载」。
 >
-> **直连连不上？**（`objects.githubusercontent.com` 在国内经常不通）走镜像：
-> <https://gh-proxy.com/https://github.com/chenyanovo2026/wuwa-tappo-chest-auto/releases/latest/download/wuwa-tappo-chest-auto.zip>
+> ⚠️ 这个 exe 没有数字签名，Windows 可能提示「Windows 已保护你的电脑」：点**更多信息 → 仍要运行**。
+>
+> 偏好手动/便携：下载 [wuwa-tappo-chest-auto.zip](https://github.com/chenyanovo2026/wuwa-tappo-chest-auto/releases/latest/download/wuwa-tappo-chest-auto.zip)，解压到固定目录后双击 `install.bat`。
+>
+> **直连连不上？**（`objects.githubusercontent.com` 在国内经常不通）走镜像：把 `gh-proxy.com/` 加在原地址前面
+> <https://gh-proxy.com/https://github.com/chenyanovo2026/wuwa-tappo-chest-auto/releases/latest/download/WuwaTappoChestAuto-Setup.exe>
 > 备选：把 `gh-proxy.com` 换成 `ghfast.top` 或 `ghproxy.net`。
 >
 > 其他入口：[仓库主页](https://github.com/chenyanovo2026/wuwa-tappo-chest-auto) · [Release 页面（含更新日志）](https://github.com/chenyanovo2026/wuwa-tappo-chest-auto/releases/latest) · [源码 zip](https://github.com/chenyanovo2026/wuwa-tappo-chest-auto/archive/refs/heads/main.zip) · [部署步骤](#从零部署第一次用的人看这里)

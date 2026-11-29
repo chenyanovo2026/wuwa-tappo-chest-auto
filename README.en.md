@@ -4,12 +4,17 @@
 
 **English** | [中文](README.md)
 
-> ### 📦 [Download the latest wuwa-tappo-chest-auto.zip](https://github.com/chenyanovo2026/wuwa-tappo-chest-auto/releases/latest/download/wuwa-tappo-chest-auto.zip)
+> ### 🖱️ [Download WuwaTappoChestAuto-Setup.exe](https://github.com/chenyanovo2026/wuwa-tappo-chest-auto/releases/latest/download/WuwaTappoChestAuto-Setup.exe)
 >
-> Extract into a permanent folder → double-click `install.bat` → done. No administrator rights needed.
+> **Double-click the exe and press "Install"** — no unzipping, no .bat files, no administrator rights.
+> It installs to `%LOCALAPPDATA%\WuwaTappoChestAuto`, registers the logon autostart, and can be removed with the same window's "Uninstall" button.
 >
-> **Direct link failing?** (`objects.githubusercontent.com` is often unreachable from mainland China.) Use a mirror:
-> <https://gh-proxy.com/https://github.com/chenyanovo2026/wuwa-tappo-chest-auto/releases/latest/download/wuwa-tappo-chest-auto.zip>
+> ⚠️ The exe is unsigned, so Windows SmartScreen may say "Windows protected your PC": click **More info → Run anyway**.
+>
+> Prefer a portable copy: download [wuwa-tappo-chest-auto.zip](https://github.com/chenyanovo2026/wuwa-tappo-chest-auto/releases/latest/download/wuwa-tappo-chest-auto.zip), extract it somewhere permanent and double-click `install.bat`.
+>
+> **Direct link failing?** (`objects.githubusercontent.com` is often unreachable from mainland China.) Prefix the URL with a mirror:
+> <https://gh-proxy.com/https://github.com/chenyanovo2026/wuwa-tappo-chest-auto/releases/latest/download/WuwaTappoChestAuto-Setup.exe>
 > Alternatives: swap `gh-proxy.com` for `ghfast.top` or `ghproxy.net`.
 >
 > Also: [repository](https://github.com/chenyanovo2026/wuwa-tappo-chest-auto) · [Releases page](https://github.com/chenyanovo2026/wuwa-tappo-chest-auto/releases/latest) · [source zip](https://github.com/chenyanovo2026/wuwa-tappo-chest-auto/archive/refs/heads/main.zip) · [deployment steps](#deployment-from-scratch)
